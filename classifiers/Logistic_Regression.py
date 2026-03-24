@@ -183,20 +183,7 @@ class LogisticRegressionGaitClassifier:
             print(f"{i:2d}. {X.columns[idx]:30s}: {avg_coefs[idx]:.4f}")
         
         # Plot
-        plt.figure(figsize=(10, 6))
-        plt.bar(range(top_n), avg_coefs[indices], color='steelblue', alpha=0.8, edgecolor='black')
-        plt.xticks(range(top_n), [X.columns[i] for i in indices], 
-                  rotation=45, ha='right', fontsize=9)
-        plt.xlabel('Feature', fontsize=12, fontweight='bold')
-        plt.ylabel('Average Absolute Coefficient', fontsize=12, fontweight='bold')
-        plt.title(f'Logistic Regression: Top {top_n} Feature Importances', fontsize=14, fontweight='bold')
-        plt.grid(axis='y', alpha=0.3)
-        plt.tight_layout()
         
-        Path('results').mkdir(exist_ok=True)
-        plt.savefig('results/logreg_feature_importance.png', dpi=300, bbox_inches='tight')
-        print("\n Feature importance plot saved: results/logreg_feature_importance.png")
-        plt.close()
     
     def regularization_analysis(self, X, y, C_range=None, cv=5):
         """

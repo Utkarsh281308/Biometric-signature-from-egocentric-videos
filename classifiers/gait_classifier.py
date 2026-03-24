@@ -638,6 +638,7 @@ def run_closed_set_experiment(feature_dir='features', run_full_analysis=True):
         run_full_analysis: If True, runs cross-validation and learning curves
                         (takes 2-3 extra minutes but provides complete analysis)
     """
+    Path('results').mkdir(exist_ok=True)
     print("="*70)
     print("CLOSED-SET IDENTIFICATION EXPERIMENT")
     print("="*70)

@@ -179,21 +179,6 @@ class DecisionTreeGaitClassifier:
         print(f"{'='*70}")
         for i, idx in enumerate(indices, 1):
             print(f"{i:2d}. {X.columns[idx]:30s}: {importances[idx]:.4f}")
-        
-        # Plot
-        plt.figure(figsize=(10, 6))
-        plt.bar(range(top_n), importances[indices], color='forestgreen', alpha=0.8, edgecolor='black')
-        plt.xticks(range(top_n), [X.columns[i] for i in indices], rotation=45, ha='right', fontsize=9)
-        plt.xlabel('Feature', fontsize=12, fontweight='bold')
-        plt.ylabel(f'Importance ({self.criterion})', fontsize=12, fontweight='bold')
-        plt.title(f'Decision Tree: Top {top_n} Feature Importances', fontsize=14, fontweight='bold')
-        plt.grid(axis='y', alpha=0.3)
-        plt.tight_layout()
-        
-        Path('results').mkdir(exist_ok=True)
-        plt.savefig('results/decision_tree_feature_importance.png', dpi=300, bbox_inches='tight')
-        print("\n Feature importance plot saved: results/decision_tree_feature_importance.png")
-        plt.close()
     
     def depth_analysis(self, X, y, depth_range=range(1, 21), cv=5):
         """
