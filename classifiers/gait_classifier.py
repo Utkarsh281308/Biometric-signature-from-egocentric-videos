@@ -96,7 +96,7 @@ class GaitClassifier:
         """
         # Separate features and labels
         feature_cols = [col for col in df.columns 
-                       if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
+                        if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
         X = df[feature_cols]
         y = df['subject_id']
         
@@ -144,7 +144,7 @@ class GaitClassifier:
             train_accuracy = accuracy_score(y_train, self.model.predict(X_train_scaled))
             
             print(f"\n{'='*70}")
-            print("OVERFITTING/UNDERFITTING ANALYSIS")
+            print("Difference ANALYSIS")
             print(f"{'='*70}")
             print(f"Train Accuracy: {train_accuracy*100:.2f}%")
             print(f"Test Accuracy:  {test_accuracy*100:.2f}%")
@@ -314,9 +314,9 @@ class GaitClassifier:
         # Plot 1: Per-subject accuracy bars
         ax1 = fig.add_subplot(gs[0, 0])
         bars = ax1.bar(df_subj['Subject'], df_subj['Accuracy (%)'], 
-                      color='steelblue', alpha=0.8, edgecolor='black')
+                        color='steelblue', alpha=0.8, edgecolor='black')
         ax1.axhline(y=overall_acc*100, color='red', linestyle='--', 
-                   label=f'Overall: {overall_acc*100:.1f}%', linewidth=2)
+                    label=f'Overall: {overall_acc*100:.1f}%', linewidth=2)
         ax1.set_xlabel('Subject', fontsize=12, fontweight='bold')
         ax1.set_ylabel('Accuracy (%)', fontsize=12, fontweight='bold')
         ax1.set_title('Per-Subject Classification Accuracy', 
@@ -464,7 +464,7 @@ class GaitClassifier:
         print(f"\nPer-Fold Results:")
         for i in range(cv):
             print(f"  Fold {i+1}: Train={results['train_scores'][i]:.2f}%, "
-                  f"Val={results['test_scores'][i]:.2f}%")
+                    f"Val={results['test_scores'][i]:.2f}%")
         
         # Interpretation
         gap = results['train_acc_mean'] - results['test_acc_mean']
@@ -492,9 +492,9 @@ class GaitClassifier:
                 label='Validation', linewidth=2, markersize=8, color='red')
         
         ax1.axhline(y=results['train_acc_mean'], color='blue', 
-                   linestyle='--', alpha=0.5, label=f"Train Mean: {results['train_acc_mean']:.1f}%")
+                    linestyle='--', alpha=0.5, label=f"Train Mean: {results['train_acc_mean']:.1f}%")
         ax1.axhline(y=results['test_acc_mean'], color='red', 
-                   linestyle='--', alpha=0.5, label=f"Val Mean: {results['test_acc_mean']:.1f}%")
+                    linestyle='--', alpha=0.5, label=f"Val Mean: {results['test_acc_mean']:.1f}%")
         
         ax1.fill_between(folds, 
                         results['test_acc_mean'] - results['test_acc_std'],
@@ -504,7 +504,7 @@ class GaitClassifier:
         ax1.set_xlabel('Fold', fontsize=12, fontweight='bold')
         ax1.set_ylabel('Accuracy (%)', fontsize=12, fontweight='bold')
         ax1.set_title('Cross-Validation: Train vs Validation Accuracy', 
-                     fontsize=14, fontweight='bold')
+                        fontsize=14, fontweight='bold')
         ax1.legend(fontsize=9)
         ax1.grid(True, alpha=0.3)
         ax1.set_xticks(folds)
@@ -517,13 +517,13 @@ class GaitClassifier:
         bars = ax2.bar(folds, gaps, color=colors, alpha=0.7, edgecolor='black')
         ax2.axhline(y=0, color='black', linestyle='-', linewidth=1)
         ax2.axhline(y=10, color='red', linestyle='--', alpha=0.5, 
-                   label='High overfitting (>10%)')
+                    label='High overfitting (>10%)')
         ax2.axhline(y=5, color='orange', linestyle='--', alpha=0.5, 
-                   label='Moderate (>5%)')
+                    label='Moderate (>5%)')
         
         ax2.set_xlabel('Fold', fontsize=12, fontweight='bold')
         ax2.set_ylabel('Train - Validation Gap (%)', fontsize=12, fontweight='bold')
-        ax2.set_title('Overfitting Gap per Fold', fontsize=14, fontweight='bold')
+        ax2.set_title('Gap per Fold', fontsize=14, fontweight='bold')
         ax2.legend(fontsize=9)
         ax2.grid(True, alpha=0.3, axis='y')
         ax2.set_xticks(folds)
@@ -586,8 +586,7 @@ class GaitClassifier:
         print(f"{'='*70}\n")
         
         # Plot
-        self._plot_learning_curve(train_sizes_abs, train_mean, train_std, 
-                                  val_mean, val_std)
+        self._plot_learning_curve(train_sizes_abs, train_mean, train_std, val_mean, val_std)
     
     def _plot_learning_curve(self, train_sizes, train_mean, train_std, 
                             val_mean, val_std):
@@ -607,8 +606,7 @@ class GaitClassifier:
                         alpha=0.2, color='red')
         
         # Add annotations
-        plt.axhline(y=90, color='green', linestyle='--', alpha=0.3, 
-                   label='Target: 90%')
+        plt.axhline(y=90, color='green', linestyle='--', alpha=0.3, label='Target: 90%')
         
         # Gap annotation
         final_gap = train_mean[-1] - val_mean[-1]
@@ -620,8 +618,7 @@ class GaitClassifier:
         
         plt.xlabel('Training Set Size (samples)', fontsize=12, fontweight='bold')
         plt.ylabel('Accuracy (%)', fontsize=12, fontweight='bold')
-        plt.title('Learning Curves: Overfitting Diagnosis', 
-                 fontsize=14, fontweight='bold')
+        plt.title('Learning Curves: Overfitting Diagnosis', fontsize=14, fontweight='bold')
         plt.legend(loc='lower right', fontsize=11)
         plt.grid(True, alpha=0.3)
         plt.ylim(0, 105)
@@ -639,7 +636,7 @@ def run_closed_set_experiment(feature_dir='features', run_full_analysis=True):
     Args:
         feature_dir: Directory with feature CSV files
         run_full_analysis: If True, runs cross-validation and learning curves
-                          (takes 2-3 extra minutes but provides complete analysis)
+                        (takes 2-3 extra minutes but provides complete analysis)
     """
     print("="*70)
     print("CLOSED-SET IDENTIFICATION EXPERIMENT")

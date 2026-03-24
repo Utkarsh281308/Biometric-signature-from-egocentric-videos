@@ -122,7 +122,7 @@ class SVMGaitClassifier:
             train_accuracy = accuracy_score(y_train, self.model.predict(X_train_scaled))
             
             print(f"\n{'='*70}")
-            print("OVERFITTING/UNDERFITTING ANALYSIS")
+            print("Difference ANALYSIS")
             print(f"{'='*70}")
             print(f"Train Accuracy: {train_accuracy*100:.2f}%")
             print(f"Test Accuracy:  {test_accuracy*100:.2f}%")

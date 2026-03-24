@@ -78,7 +78,7 @@ class KNNGaitClassifier:
     def prepare_data(self, df):
         """Prepare features and labels for training."""
         feature_cols = [col for col in df.columns 
-                       if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
+                        if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
         X = df[feature_cols]
         y = df['subject_id']
         X = X.fillna(0)
@@ -120,7 +120,7 @@ class KNNGaitClassifier:
             train_accuracy = accuracy_score(y_train, self.model.predict(X_train_scaled))
             
             print(f"\n{'='*70}")
-            print("OVERFITTING/UNDERFITTING ANALYSIS")
+            print("Difference ANALYSIS")
             print(f"{'='*70}")
             print(f"Train Accuracy: {train_accuracy*100:.2f}%")
             print(f"Test Accuracy:  {test_accuracy*100:.2f}%")
@@ -218,8 +218,7 @@ class KNNGaitClassifier:
         plt.close()
 
 
-def run_knn_experiment(feature_dir='features', n_neighbors=5, weights='uniform', 
-                       metric='euclidean', optimize_k=False):
+def run_knn_experiment(feature_dir='features', n_neighbors=5, weights='uniform', metric='euclidean', optimize_k=False):
     """Run KNN classification experiment."""
     print("="*70)
     print("K-NEAREST NEIGHBORS GAIT CLASSIFICATION EXPERIMENT")

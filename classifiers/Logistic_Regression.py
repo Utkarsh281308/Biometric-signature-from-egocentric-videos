@@ -83,7 +83,7 @@ class LogisticRegressionGaitClassifier:
     def prepare_data(self, df):
         """Prepare features and labels for training."""
         feature_cols = [col for col in df.columns 
-                       if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
+                    if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
         X = df[feature_cols]
         y = df['subject_id']
         X = X.fillna(0)
@@ -126,7 +126,7 @@ class LogisticRegressionGaitClassifier:
             train_accuracy = accuracy_score(y_train, self.model.predict(X_train_scaled))
             
             print(f"\n{'='*70}")
-            print("OVERFITTING/UNDERFITTING ANALYSIS")
+            print("Difference ANALYSIS")
             print(f"{'='*70}")
             print(f"Train Accuracy: {train_accuracy*100:.2f}%")
             print(f"Test Accuracy:  {test_accuracy*100:.2f}%")
@@ -288,8 +288,7 @@ class LogisticRegressionGaitClassifier:
         plt.close()
 
 
-def run_logistic_regression_experiment(feature_dir='features', C=1.0, penalty='l2', 
-                                       solver='lbfgs', optimize_C=False):
+def run_logistic_regression_experiment(feature_dir='features', C=1.0, penalty='l2', solver='lbfgs', optimize_C=False):
     """Run Logistic Regression classification experiment."""
     print("="*70)
     print("LOGISTIC REGRESSION GAIT CLASSIFICATION EXPERIMENT")

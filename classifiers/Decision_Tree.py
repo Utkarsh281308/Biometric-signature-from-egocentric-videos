@@ -86,7 +86,7 @@ class DecisionTreeGaitClassifier:
     def prepare_data(self, df):
         """Prepare features and labels for training."""
         feature_cols = [col for col in df.columns 
-                       if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
+                        if col not in ['subject_id', 'video_clip', 'clip_id', 'source_file']]
         X = df[feature_cols]
         y = df['subject_id']
         X = X.fillna(0)
@@ -134,7 +134,7 @@ class DecisionTreeGaitClassifier:
             train_accuracy = accuracy_score(y_train, self.model.predict(X_train))
             
             print(f"\n{'='*70}")
-            print("OVERFITTING/UNDERFITTING ANALYSIS")
+            print("Difference ANALYSIS")
             print(f"{'='*70}")
             print(f"Train Accuracy: {train_accuracy*100:.2f}%")
             print(f"Test Accuracy:  {test_accuracy*100:.2f}%")
@@ -183,8 +183,7 @@ class DecisionTreeGaitClassifier:
         # Plot
         plt.figure(figsize=(10, 6))
         plt.bar(range(top_n), importances[indices], color='forestgreen', alpha=0.8, edgecolor='black')
-        plt.xticks(range(top_n), [X.columns[i] for i in indices], 
-                  rotation=45, ha='right', fontsize=9)
+        plt.xticks(range(top_n), [X.columns[i] for i in indices], rotation=45, ha='right', fontsize=9)
         plt.xlabel('Feature', fontsize=12, fontweight='bold')
         plt.ylabel(f'Importance ({self.criterion})', fontsize=12, fontweight='bold')
         plt.title(f'Decision Tree: Top {top_n} Feature Importances', fontsize=14, fontweight='bold')
@@ -236,8 +235,8 @@ class DecisionTreeGaitClassifier:
             
             gap = (train_score - cv_scores.mean()) * 100
             print(f"depth={depth:2d}: Train={train_score*100:.2f}%, "
-                  f"Val={cv_scores.mean()*100:.2f}% (±{cv_scores.std()*100:.2f}%), "
-                  f"Gap={gap:5.2f}%, Leaves={tree_size}")
+                    f"Val={cv_scores.mean()*100:.2f}% (±{cv_scores.std()*100:.2f}%), "
+                    f"Gap={gap:5.2f}%, Leaves={tree_size}")
         
         optimal_idx = np.argmax(val_scores)
         optimal_depth = list(depth_range)[optimal_idx]
@@ -246,8 +245,7 @@ class DecisionTreeGaitClassifier:
         print(f"  (Tree will have {tree_sizes[optimal_idx]} leaves)")
         
         # Plot
-        self._plot_depth_analysis(list(depth_range), train_scores, val_scores, 
-                                 val_std, tree_sizes, optimal_depth)
+        self._plot_depth_analysis(list(depth_range), train_scores, val_scores, val_std, tree_sizes, optimal_depth)
         
         return optimal_depth
     
@@ -271,8 +269,7 @@ class DecisionTreeGaitClassifier:
                         np.array(val_pct) + np.array(std_pct),
                         alpha=0.2, color='red')
         
-        ax1.axvline(x=optimal_depth, color='green', linestyle='--', linewidth=2, 
-                   label=f'Optimal depth={optimal_depth}')
+        ax1.axvline(x=optimal_depth, color='green', linestyle='--', linewidth=2, label=f'Optimal depth={optimal_depth}')
         
         ax1.set_xlabel('Max Depth', fontsize=12, fontweight='bold')
         ax1.set_ylabel('Accuracy (%)', fontsize=12, fontweight='bold')
@@ -283,8 +280,7 @@ class DecisionTreeGaitClassifier:
         
         # Plot 2: Tree size vs depth
         ax2.plot(depth_range, tree_sizes, 'o-', linewidth=2, markersize=6, color='purple')
-        ax2.axvline(x=optimal_depth, color='green', linestyle='--', linewidth=2, 
-                   label=f'Optimal depth={optimal_depth}')
+        ax2.axvline(x=optimal_depth, color='green', linestyle='--', linewidth=2, label=f'Optimal depth={optimal_depth}')
         
         ax2.set_xlabel('Max Depth', fontsize=12, fontweight='bold')
         ax2.set_ylabel('Number of Leaves', fontsize=12, fontweight='bold')
@@ -301,9 +297,7 @@ class DecisionTreeGaitClassifier:
         plt.close()
 
 
-def run_decision_tree_experiment(feature_dir='features', max_depth=None, 
-                                 min_samples_split=2, min_samples_leaf=1,
-                                 criterion='gini', optimize_depth=False):
+def run_decision_tree_experiment(feature_dir='features', max_depth=None, min_samples_split=2, min_samples_leaf=1, criterion='gini', optimize_depth=False):
     """Run Decision Tree classification experiment."""
     print("="*70)
     print("DECISION TREE GAIT CLASSIFICATION EXPERIMENT")

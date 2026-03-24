@@ -93,16 +93,16 @@ class VideoPreprocessor:
         print("SMART CACHING: VIDEO PROCESSING STATUS")
         print("="*70 + "\n")
         
-        print(f"✓ Already processed: {len(already_done)} videos")
+        print(f"Already processed: {len(already_done)} videos")
         for vid in already_done:
             print(f"  - {vid.name}")
         
-        print(f"\n⚡ Need to process: {len(to_process)} videos")
+        print(f"\n Need to process: {len(to_process)} videos")
         for vid in to_process:
             print(f"  - {vid.name}")
         
         if not to_process:
-            print("\n✓ All videos already processed! Skipping to next step.")
+            print("\n All videos already processed! Skipping to next step.")
             return
         
         # Process only new videos
@@ -199,7 +199,7 @@ class VideoPreprocessor:
         
         cap.release()
         
-        print(f"  ✓ Created {valid_clips} clips (rejected {clip_count - valid_clips} low-motion clips)")
+        print(f" Created {valid_clips} clips (rejected {clip_count - valid_clips} low-motion clips)")
     
     def _compute_motion_score(self, frames):
         """
@@ -306,7 +306,7 @@ def quick_process_single_video(video_path, subject_name, output_dir='resources/p
     
     preprocessor.split_video(video_path, str(output_path), subject_name)
     
-    print(f"\n✓ Done! Clips saved to: {output_path}")
+    print(f"\n Done Clips saved to: {output_path}")
 
 
 if __name__ == "__main__":

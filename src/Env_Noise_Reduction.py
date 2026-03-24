@@ -154,7 +154,7 @@ def visualize_noise_reduction(video_path='subject1.mp4', save_comparison=True):
         Path('results').mkdir(exist_ok=True)
         plt.savefig('results/noise_reduction_comparison.png', 
                    dpi=300, bbox_inches='tight')
-        print("\n✓ Comparison saved: results/noise_reduction_comparison.png")
+        print("\n Comparison saved: results/noise_reduction_comparison.png")
     
     plt.show()
     cap.release()
@@ -179,7 +179,7 @@ if __name__ == "__main__":
     visualize_noise_reduction(video)
     
     print("""
-    ✓ Visualization complete!
+    Visualization complete!
     
     To use in your pipeline:
     1. Copy the compute_clean_optical_flow() function

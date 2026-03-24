@@ -29,8 +29,7 @@ class GaitVisualizer:
             flags=0
         )
     
-    def create_gait_phase_visualization(self, output_path='gait_phases.png', 
-                                       num_phases=4, frames_per_phase=15):
+    def create_gait_phase_visualization(self, output_path='gait_phases.png', num_phases=4, frames_per_phase=15):
         """
         Create a visualization showing optical flow across gait phases.
         
@@ -96,8 +95,7 @@ class GaitVisualizer:
         self._create_comparison_figure(phase_images, output_path)
         print(f"✓ Visualization saved to: {output_path}")
     
-    def _draw_optical_flow_arrows(self, frame, flow, step=20, 
-                                   arrow_color=(0, 0, 255), threshold=1.5):
+    def _draw_optical_flow_arrows(self, frame, flow, step=20, arrow_color=(0, 0, 255), threshold=1.5):
         """
         Draw red arrows showing optical flow on the frame.
         Similar to the paper's visualization.
@@ -148,7 +146,7 @@ class GaitVisualizer:
         cv.arrowedLine(
             frame,
             (center_x, center_y),
-            (int(center_x + mean_fx * global_scale), 
+            (int(center_x + mean_fx * global_scale),
              int(center_y + mean_fy * global_scale)),
             (255, 0, 0),  # Blue for global motion
             4,
@@ -224,7 +222,7 @@ class GaitVisualizer:
         plt.savefig(output_path, dpi=300, bbox_inches='tight')
         plt.close()
         
-        print(f"✓ Subject comparison saved to: {output_path}")
+        print(f" Subject comparison saved to: {output_path}")
     
     def _extract_phases(self, video_path, subject_name):
         """Extract 4 gait phases from a video."""
@@ -331,9 +329,136 @@ class GaitVisualizer:
                 duration=100,  # ms per frame
                 loop=0
             )
-            print(f"✓ Animated GIF saved to: {output_path}")
+            print(f" Animated GIF saved to: {output_path}")
         else:
             print("No frames collected!")
+
+    def preview_video(self):
+        """
+        Play the full video in a window with optical flow arrows overlaid.
+        Press Q to quit, SPACE to pause/resume.
+        """
+        cap = cv.VideoCapture(self.video_path)
+        if not cap.isOpened():
+            raise RuntimeError(f"Cannot open {self.video_path}")
+
+        fps = cap.get(cv.CAP_PROP_FPS) or 15.0
+        delay = max(1, int(1000 / fps))
+
+        ret, old_frame = cap.read()
+        if not ret:
+            raise RuntimeError("Cannot read video")
+
+        old_gray = cv.cvtColor(old_frame, cv.COLOR_BGR2GRAY)
+        paused = False
+
+        print("Playing video with optical flow overlay.")
+        print("  SPACE = pause/resume    Q = quit")
+
+        while True:
+            if not paused:
+                ret, frame = cap.read()
+                if not ret:
+                    break
+
+                frame_gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
+                flow = cv.calcOpticalFlowFarneback(
+                    old_gray, frame_gray, None, **self.farneback_params
+                )
+
+                vis = self._draw_optical_flow_arrows(frame.copy(), flow)
+                old_gray = frame_gray
+
+            cv.imshow('Optical Flow - Gait Visualizer', vis)
+            key = cv.waitKey(delay) & 0xFF
+
+            if key == ord('q'):
+                break
+            elif key == ord(' '):
+                paused = not paused
+
+        cap.release()
+        cv.destroyAllWindows()
+
+    def preview_comparison(self):
+        """
+        Show raw flow (left) vs cleaned flow (right) side by side.
+        SPACE = pause/resume    Q = quit
+        """
+        from scipy.ndimage import median_filter
+
+        cap = cv.VideoCapture(self.video_path)
+        if not cap.isOpened():
+            raise RuntimeError(f"Cannot open {self.video_path}")
+
+        fps = cap.get(cv.CAP_PROP_FPS) or 15.0
+        delay = max(1, int(1000 / fps))
+
+        ret, old_frame = cap.read()
+        if not ret:
+            raise RuntimeError("Cannot read video")
+
+        old_gray = cv.cvtColor(old_frame, cv.COLOR_BGR2GRAY)
+        paused = False
+
+        print("Side-by-side: LEFT = raw flow   RIGHT = cleaned flow")
+        print("  SPACE = pause/resume    Q = quit")
+
+        while True:
+            if not paused:
+                ret, frame = cap.read()
+                if not ret:
+                    break
+
+                frame_gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
+
+                # --- Raw flow (no noise reduction) ---
+                raw_flow = cv.calcOpticalFlowFarneback(
+                    old_gray, frame_gray, None, **self.farneback_params
+                )
+                left = self._draw_optical_flow_arrows(frame.copy(), raw_flow)
+
+                # --- Cleaned flow (3-stage pipeline) ---
+                eq1 = cv.equalizeHist(old_gray)
+                eq2 = cv.equalizeHist(frame_gray)
+                clean_flow = cv.calcOpticalFlowFarneback(
+                    eq1, eq2, None, **self.farneback_params
+                )
+                med_vx = float(np.median(clean_flow[..., 0]))
+                med_vy = float(np.median(clean_flow[..., 1]))
+                deviation = np.sqrt((clean_flow[..., 0] - med_vx) ** 2 +
+                                    (clean_flow[..., 1] - med_vy) ** 2)
+                mask = deviation > np.percentile(deviation, 80)
+                clean_flow[..., 0][mask] = med_vx
+                clean_flow[..., 1][mask] = med_vy
+                clean_flow[..., 0] = median_filter(clean_flow[..., 0], size=3)
+                clean_flow[..., 1] = median_filter(clean_flow[..., 1], size=3)
+                right = self._draw_optical_flow_arrows(frame.copy(), clean_flow)
+
+                # Add labels
+                cv.putText(left,  'BEFORE cleaning', (10, 30),
+                           cv.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+                cv.putText(right, 'AFTER cleaning',  (10, 30),
+                           cv.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+
+                # Resize to fixed width per panel so both fit on screen
+                target_w = 480
+                h, w = left.shape[:2]
+                target_h = int(h * target_w / w)
+                left  = cv.resize(left,  (target_w, target_h))
+                right = cv.resize(right, (target_w, target_h))
+                vis = np.hstack([left, right])
+                old_gray = frame_gray
+
+            cv.imshow('Raw vs Cleaned Optical Flow', vis)
+            key = cv.waitKey(delay) & 0xFF
+            if key == ord('q'):
+                break
+            elif key == ord(' '):
+                paused = not paused
+
+        cap.release()
+        cv.destroyAllWindows()
 
 
 def create_dissertation_figures(video_path1, video_path2=None):
@@ -380,32 +505,25 @@ def create_dissertation_figures(video_path1, video_path2=None):
 # Example usage
 if __name__ == "__main__":
     import sys
-    
-    # Create results directory
+
     Path('results').mkdir(exist_ok=True)
-    
-    # Check if video files are provided
+
     if len(sys.argv) < 2:
         print("""
 Usage:
-    # Single subject visualization
-    python gait_visualizer.py video1.mp4
-    
-    # Two-subject comparison
-    python gait_visualizer.py video1.mp4 video2.mp4
+    # Watch full video with optical flow overlay (SPACE=pause, Q=quit)
+    python src/GaitVisualizer.py video.mp4
+
+    # Save gait phase images instead
+    python src/GaitVisualizer.py video.mp4 --save
         """)
-        
-        # Try default video if it exists
-        if Path('2nd.mp4').exists():
-            print("\nFound 2nd.mp4, creating visualization...")
-            create_dissertation_figures('2nd.mp4')
-        else:
-            print("\nNo video file found. Please provide a video path.")
-    
-    elif len(sys.argv) == 2:
-        # Single subject
-        create_dissertation_figures(sys.argv[1])
-    
+        sys.exit(0)
+
+    video1 = sys.argv[1]
+
+    if '--save' in sys.argv:
+        create_dissertation_figures(video1)
+    elif '--compare' in sys.argv:
+        GaitVisualizer(video1).preview_comparison()
     else:
-        # Two subjects
-        create_dissertation_figures(sys.argv[1], sys.argv[2])
+        GaitVisualizer(video1).preview_video()
